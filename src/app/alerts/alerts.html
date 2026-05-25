@@ -1,0 +1,83 @@
+<div class="main-content">
+  <app-command-header
+    [searchValue]="searchQuery()"
+    searchPlaceholder="Search live alerts..."
+    (searchValueChange)="setSearchQuery($event)"
+  />
+
+  <div class="page-body">
+    <div class="alerts-view">
+      <header class="alerts-header">
+        <div>
+          <span class="eyebrow">Command Center</span>
+          <h1>Alert Monitor</h1>
+          <p>{{ systemStatus().summary }}</p>
+        </div>
+        <button class="outline-btn" type="button" (click)="goBack()">Back to Dashboard</button>
+      </header>
+
+      <section class="alerts-toolbar card">
+        <div class="status-row">
+          <span class="status-chip">Live Feed: {{ systemStatus().networkLabel }}</span>
+          <span class="status-chip">Operations: {{ systemStatus().operationsLabel }}</span>
+          <span class="status-chip">Last Sync: {{ formatTimestamp(systemStatus().lastSyncAt || undefined) }}</span>
+        </div>
+      </section>
+
+      <section class="summary-grid">
+        <article class="summary-card">
+          <small>Critical</small>
+          <strong>{{ getSeverityCount('CRITICAL') }}</strong>
+        </article>
+        <article class="summary-card">
+          <small>Warning</small>
+          <strong>{{ getSeverityCount('WARNING') }}</strong>
+        </article>
+        <article class="summary-card">
+          <small>Info</small>
+          <strong>{{ getSeverityCount('INFO') }}</strong>
+        </article>
+        <article class="summary-card">
+          <small>Visible Alerts</small>
+          <strong>{{ getVisibleAlerts().length }}</strong>
+        </article>
+      </section>
+
+      <section class="card alerts-list">
+        <div class="list-header">
+          <div>
+            <h2>Active Farm Alerts</h2>
+            <p>Threshold-based notifications produced from the latest live field readings.</p>
+          </div>
+          <span class="eyebrow">{{ getVisibleAlerts().length }} shown</span>
+        </div>
+
+        <div class="list-stack">
+          <article class="alert-row" *ngFor="let alert of getVisibleAlerts()" [ngClass]="alert.level.toLowerCase()">
+            <div class="alert-row__meta">
+              <span class="alert-level">{{ alert.level }}</span>
+              <span class="alert-time">{{ formatTimestamp(alert.timestamp) }}</span>
+            </div>
+            <p>{{ alert.message }}</p>
+          </article>
+
+          <article class="empty-state" *ngIf="alerts().length === 0">
+            <span class="material-symbols-outlined">verified</span>
+            <div>
+              <strong>No active alerts</strong>
+              <p>The farm safety thresholds are currently satisfied.</p>
+            </div>
+          </article>
+
+          <article class="empty-state" *ngIf="alerts().length > 0 && getVisibleAlerts().length === 0">
+            <span class="material-symbols-outlined">filter_alt_off</span>
+            <div>
+              <strong>No matches for this filter</strong>
+              <p>Try a different keyword or clear the current alert search.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

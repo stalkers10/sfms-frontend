@@ -1,0 +1,393 @@
+.settings-view {
+  padding: 1rem 0;
+}
+
+.settings-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 0.25rem 0;
+  letter-spacing: -0.02em;
+}
+
+.settings-header p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0 0 2rem 0;
+}
+
+.settings-grid {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.settings-card {
+  flex: 1;
+  background-color: var(--bg-sidebar);
+  border: 1px solid var(--border-muted);
+  border-radius: 6px;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+
+.settings-card--location {
+  margin-bottom: 2rem;
+}
+
+.location-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.location-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: #eef2f6;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.location-status--ready {
+  background: #e8fff3;
+  color: #0f6a44;
+}
+
+.location-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.4fr) minmax(220px, 0.9fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.location-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.btn-capture-location {
+  border: 1px solid #0f6a44;
+  background: #0f6a44;
+  color: #fff;
+  padding: 0.85rem 1rem;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-capture-location:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.capture-note {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.location-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.location-stat {
+  border: 1px solid var(--border-muted);
+  background: #f8fafc;
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.location-stat span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.location-stat strong {
+  font-size: 0.95rem;
+  color: var(--text-main);
+  line-height: 1.35;
+}
+
+.boundary-preview {
+  margin-top: 1.5rem;
+}
+
+.boundary-label {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.boundary-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.boundary-point {
+  border: 1px dashed var(--border-muted);
+  border-radius: 6px;
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  background: #fbfcfd;
+}
+
+.boundary-point strong {
+  font-size: 0.78rem;
+  color: var(--text-main);
+}
+
+.boundary-point span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.settings-card h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 0.25rem 0;
+}
+
+.card-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0 0 1.75rem 0;
+}
+
+/* Reusable Form Structural Layout Rules */
+.sfms-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.sfms-field-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.sfms-input-field {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+  background-color: #F8F9FA;
+  border: 1px solid var(--border-muted);
+  border-radius: 4px;
+  color: var(--text-main);
+  box-sizing: border-box;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.sfms-input-field:focus {
+  outline: none;
+  border-color: var(--text-main);
+  background-color: #FFFFFF;
+}
+
+.sfms-input-field:disabled {
+  cursor: not-allowed;
+  color: var(--text-muted);
+  background-color: #eef2f6;
+}
+
+.sfms-input-field--readonly {
+  color: var(--text-muted);
+}
+
+.field-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.35rem;
+}
+
+/* Custom Multi-input and Range Row layout mechanics */
+.range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.numeric-split {
+  width: 80px;
+  text-align: center;
+}
+
+.range-separator {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Toggle Switch Styling - Exactly matching the dashboard dashboard mock */
+.toggle-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #F8F9FA;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-muted);
+}
+
+.toggle-description {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.switch-toggle {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider-round {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #CBD5E1;
+  transition: .2s;
+  border-radius: 24px;
+}
+
+.slider-round:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: .2s;
+  border-radius: 50%;
+}
+
+input:checked + .slider-round {
+  background-color: #10B981; /* Dashboard active switch green green */
+}
+
+input:checked + .slider-round:before {
+  transform: translateX(20px);
+}
+
+/* Bottom Primary Call-to-action Action Button */
+.settings-actions {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--border-muted);
+  padding-top: 1.5rem;
+}
+
+.btn-save-settings {
+  width: 100%;
+  background-color: #022C22; /* Dark green matching 'Add New Sensor' button */
+  color: #FFFFFF;
+  border: none;
+  padding: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-save-settings:hover {
+  background-color: var(--text-main);
+}
+
+.btn-save-settings:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.inline-link {
+  color: var(--text-main);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.settings-updated-at {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.settings-feedback {
+  margin: 1.25rem 0 0;
+  padding: 0.8rem 1rem;
+  border-radius: 6px;
+  background: #edf6ff;
+  border: 1px solid #c9def7;
+  color: #0f3a5d;
+  font-size: 0.82rem;
+}
+
+.settings-feedback--warning {
+  background: #fff6e6;
+  border-color: #f2d7a1;
+  color: #7a4b00;
+}
+
+.settings-feedback--success {
+  background: #ecfdf3;
+  border-color: #b7ebc6;
+  color: #14532d;
+}
+
+@media (max-width: 960px) {
+  .settings-grid {
+    flex-direction: column;
+  }
+
+  .settings-card {
+    width: 100%;
+  }
+
+  .location-header {
+    flex-direction: column;
+  }
+
+  .location-grid,
+  .location-summary,
+  .boundary-points {
+    grid-template-columns: 1fr;
+  }
+}

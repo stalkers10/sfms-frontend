@@ -1,0 +1,200 @@
+<div class="main-content">
+  <app-command-header
+    [searchValue]="searchTerm()"
+    searchPlaceholder="Search field sensors..."
+    (searchValueChange)="setSearchTerm($event)"
+  />
+
+  <div class="page-body page-body--telemetry">
+    <div class="telemetry-layout">
+      <aside class="telemetry-aside">
+        <section class="card filter-card">
+          <h3>Active Filters</h3>
+
+          <div class="filter-group">
+            <p class="filter-label">Sensor Type</p>
+            <label class="filter-option" *ngFor="let option of sensorOptions">
+              <input
+                type="checkbox"
+                [checked]="selectedSensors().includes(option.name)"
+                (change)="toggleSensor(option.name)"
+              />
+              <span>{{ option.label }}</span>
+            </label>
+          </div>
+
+          <div class="filter-group">
+            <p class="filter-label">Data View</p>
+            <div class="view-toggle">
+              <button
+                type="button"
+                *ngFor="let option of viewOptions"
+                [class.active]="viewMode() === option.value"
+                (click)="setViewMode(option.value)"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card asset-card">
+          <div class="asset-head">
+            <h3>Asset Health</h3>
+            <strong>{{ getSensorInventoryLabel() }}</strong>
+          </div>
+
+          <div class="health-bar">
+            <div class="health-fill health-fill--optimal" [style.width.%]="getOptimalPercent()"></div>
+            <div class="health-fill health-fill--warning" [style.width.%]="getWarningPercent()"></div>
+            <div class="health-fill health-fill--critical" [style.width.%]="getCriticalPercent()"></div>
+          </div>
+
+          <div class="health-legend">
+            <span>Optimal: {{ getOptimalPercent() }}%</span>
+            <span>Attention: {{ getWarningPercent() }}%</span>
+            <span>Critical: {{ getCriticalPercent() }}%</span>
+          </div>
+        </section>
+      </aside>
+
+      <div class="telemetry-main">
+        <section class="card heatmap-card">
+          <div class="heatmap-head">
+            <div>
+              <h2>Field Heatmap: Sensor Network</h2>
+              <p>Spatial overview of soil, temperature, pH, and drone readings across the farm.</p>
+            </div>
+            <div class="heatmap-actions">
+              <span class="zoom-badge">{{ getHeatmapZoomLabel() }}</span>
+              <button type="button" title="Zoom in" [disabled]="!canZoomIn()" (click)="zoomInHeatmap()">
+                <span class="material-symbols-outlined">zoom_in</span>
+              </button>
+              <button type="button" title="Zoom out" [disabled]="!canZoomOut()" (click)="zoomOutHeatmap()">
+                <span class="material-symbols-outlined">zoom_out</span>
+              </button>
+              <button type="button" title="Reset view" (click)="resetHeatmapView()">
+                <span class="material-symbols-outlined">center_focus_strong</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="heatmap-stage">
+            <div
+              class="heatmap-canvas"
+              [style.width.%]="getHeatmapCanvasWidthPercent()"
+              [style.height.px]="getHeatmapCanvasHeight()"
+            >
+              <div class="field-surface"></div>
+
+              <div
+                class="sensor-marker"
+                *ngFor="let marker of getVisibleMarkers()"
+                [style.top]="marker.top"
+                [style.left]="marker.left"
+                [ngClass]="getMarkerClass(marker.sensor)"
+                [attr.title]="marker.sensor"
+              >
+                <span class="marker-ping"></span>
+                <span class="marker-core"></span>
+              </div>
+            </div>
+
+            <div class="map-legend">
+              <span><i class="legend-dot legend-dot--optimal"></i> Nominal</span>
+              <span><i class="legend-dot legend-dot--warning"></i> Attention</span>
+              <span><i class="legend-dot legend-dot--critical"></i> Critical</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="telemetry-detail-grid">
+          <section class="card trend-card">
+            <div class="panel-head">
+              <div>
+                <h3>Normalized Sensor Activity</h3>
+                <p>Recent movement scaled to each sensor's operating range.</p>
+              </div>
+              <span class="eyebrow">{{ getLiveRefreshLabel() }}</span>
+            </div>
+
+            <div class="trend-chart" *ngIf="getVisibleChartSensors().length > 0; else noChartData">
+              <div class="grid-line" *ngFor="let line of [1,2,3,4]"></div>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path
+                  *ngFor="let sensor of getVisibleChartSensors()"
+                  class="trend-path"
+                  [attr.d]="getHistoryPath(sensor)"
+                  [attr.stroke]="getHistoryColor(sensor)"
+                ></path>
+              </svg>
+            </div>
+
+            <ng-template #noChartData>
+              <div class="empty-state">Select at least one live sensor with enough history to render the chart.</div>
+            </ng-template>
+
+            <div class="trend-legend" *ngIf="getVisibleChartSensors().length > 0">
+              <span *ngFor="let sensor of getVisibleChartSensors()">
+                <i class="legend-dot" [style.background]="getHistoryColor(sensor)"></i>
+                {{ sensor }}
+              </span>
+            </div>
+          </section>
+
+          <section class="card feed-card">
+            <div class="panel-head">
+              <div>
+                <h3>Sensor Feed Status</h3>
+                <p>Latest reading, health band, and last update for each active sensor.</p>
+              </div>
+              <span class="eyebrow">{{ getVisibleChartSensors().length }} feeds visible</span>
+            </div>
+
+            <div class="table-wrap" *ngIf="visibleSensorNames().length > 0; else noVisibleSensors">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sensor</th>
+                    <th>Status</th>
+                    <th>Reading</th>
+                    <th>Last Update</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let sensor of visibleSensorNames()">
+                    <td><strong>{{ sensor }}</strong></td>
+                    <td><span class="chip" [ngClass]="getSensorStatusClass(sensor)">{{ getSensorStatusLabel(sensor) }}</span></td>
+                    <td>{{ getSensorDisplay(sensor, getSensorPrecision(sensor)) }} {{ getSensorUnit(sensor) }}</td>
+                    <td>{{ getSensorTimestamp(sensor) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section class="sensor-strip" *ngIf="visibleSensorNames().length > 0; else noVisibleSensors">
+          <article class="card sensor-stat" *ngFor="let sensor of visibleSensorNames()">
+            <div class="sensor-stat-head">
+              <span class="material-symbols-outlined">{{ getSensorIcon(sensor) }}</span>
+              <span class="chip" [ngClass]="getSensorStatusClass(sensor)">{{ getSensorStatusLabel(sensor) }}</span>
+            </div>
+            <small>{{ sensor }}</small>
+            <div class="sensor-value">
+              {{ getSensorDisplay(sensor, getSensorPrecision(sensor)) }}<span>{{ getSensorUnit(sensor) }}</span>
+            </div>
+            <p>{{ getSensorTrendText(sensor) }}</p>
+            <div class="sensor-updated">Live update {{ getSensorTimestamp(sensor) }}</div>
+          </article>
+        </section>
+
+        <ng-template #noVisibleSensors>
+          <div class="card empty-selection">
+            No sensor currently matches the selected filters. Re-enable one of the available farm feeds to continue.
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>

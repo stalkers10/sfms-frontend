@@ -1,0 +1,22 @@
+<aside class="sidebar">
+  <div class="brand">
+    <div>
+      <h2>SFMS Command</h2>
+      <span class="brand-subtitle">Precision IoT Grid</span>
+    </div>
+    <button type="button" class="sidebar-mobile-close" (click)="requestClose()" aria-label="Close navigation menu">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+  <nav>
+    <a routerLink="/dashboard" routerLinkActive="active" (click)="handleNavigation()"><span class="icon material-symbols-outlined">dashboard</span> Command Center</a>
+    <a routerLink="/analytics" routerLinkActive="active" (click)="handleNavigation()"><span class="icon material-symbols-outlined">analytics</span> Analytical Reports</a>
+    <a routerLink="/telemetry" routerLinkActive="active" (click)="handleNavigation()"><span class="icon material-symbols-outlined">map</span> Field Telemetry</a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="add-sensor-btn"><span class="icon material-symbols-outlined">add_circle</span> Add New Sensor</button>
+    <a routerLink="/settings" routerLinkActive="active" (click)="handleNavigation()"><span class="icon material-symbols-outlined">settings</span> System Settings</a>
+    <a routerLink="/it-support" routerLinkActive="active" (click)="handleNavigation()"><span class="icon material-symbols-outlined">help</span> Support</a>
+    <a (click)="logout()" style="cursor:pointer"><span class="icon material-symbols-outlined">logout</span> Logout</a>
+  </div>
+</aside>

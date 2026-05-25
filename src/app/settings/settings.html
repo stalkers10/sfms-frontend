@@ -1,0 +1,220 @@
+<div class="main-content">
+  <app-command-header searchPlaceholder="Search settings..." />
+
+  <div class="page-body">
+    <div class="settings-view">
+      <header class="settings-header">
+        <h1>System Configuration</h1>
+        <p>Adjust field thresholds, live monitoring preferences, and the saved farm boundary.</p>
+      </header>
+
+      <section class="settings-card settings-card--location">
+        <div class="location-header">
+          <div>
+            <h2>Farm Location Setup</h2>
+            <p class="card-subtitle">
+              Go to the center of the farm, enter the farm diameter, then capture the current device location.
+              Live monitoring stays off until this boundary is saved.
+            </p>
+          </div>
+          <span [class]="getFarmLocationStatusClass()">{{ getFarmLocationStatusLabel() }}</span>
+        </div>
+
+        <div class="location-grid">
+          <div class="sfms-form-group">
+            <label class="sfms-field-label" for="farmDiameterMeters">Farm Diameter (meters)</label>
+            <input
+              id="farmDiameterMeters"
+              type="number"
+              class="sfms-input-field"
+              name="farmDiameterMeters"
+              [(ngModel)]="settingsForm.farmDiameterMeters"
+              [disabled]="loading() || saving() || capturingLocation()"
+              min="10"
+              max="100000"
+              step="1"
+            >
+            <span class="field-hint">Stand at the center of the farm before capturing the location.</span>
+          </div>
+
+          <div class="location-actions">
+            <button
+              type="button"
+              class="btn-capture-location"
+              [disabled]="loading() || saving() || capturingLocation()"
+              (click)="captureFarmCenter()"
+            >
+              {{ getCaptureLabel() }}
+            </button>
+            <p class="capture-note">
+              The browser will ask for location permission and save the center point of the farm.
+            </p>
+          </div>
+        </div>
+
+        <div class="location-summary">
+          <div class="location-stat">
+            <span>Center Latitude</span>
+            <strong>{{ formatCoordinate(settingsForm.farmCenterLatitude) }}</strong>
+          </div>
+          <div class="location-stat">
+            <span>Center Longitude</span>
+            <strong>{{ formatCoordinate(settingsForm.farmCenterLongitude) }}</strong>
+          </div>
+          <div class="location-stat">
+            <span>Farm Diameter</span>
+            <strong>{{ getFarmDiameterLabel() }}</strong>
+          </div>
+          <div class="location-stat">
+            <span>Farm Radius</span>
+            <strong>{{ getFarmRadiusLabel() }}</strong>
+          </div>
+          <div class="location-stat">
+            <span>Coverage Area</span>
+            <strong>{{ getFarmCoverageLabel() }}</strong>
+          </div>
+          <div class="location-stat">
+            <span>Captured At</span>
+            <strong>{{ getCapturedAtLabel() }}</strong>
+          </div>
+        </div>
+
+        <div class="boundary-preview" *ngIf="settingsForm.farmBoundaryPoints.length > 0">
+          <span class="boundary-label">Boundary checkpoints</span>
+          <div class="boundary-points">
+            <div class="boundary-point" *ngFor="let point of getFarmBoundaryPreview()">
+              <strong>{{ point.label }}</strong>
+              <span>{{ formatCoordinate(point.latitude) }}, {{ formatCoordinate(point.longitude) }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="settings-grid">
+        <section class="settings-card">
+          <h2>Telemetry Thresholds</h2>
+          <p class="card-subtitle">Define the safety margins used for irrigation, ventilation, and crop care.</p>
+
+          <div class="sfms-form-group">
+            <label class="sfms-field-label" for="moistureMinimum">Critical Moisture Minimum (%)</label>
+            <input
+              id="moistureMinimum"
+              type="number"
+              class="sfms-input-field"
+              name="moistureMinimum"
+              [(ngModel)]="settingsForm.moistureMinimum"
+              [disabled]="loading() || saving()"
+              min="0"
+              max="100"
+              step="0.1"
+            >
+            <span class="field-hint">Triggers irrigation support below this value.</span>
+          </div>
+
+          <div class="sfms-form-group">
+            <label class="sfms-field-label" for="maxAirTemperature">Maximum Air Temperature (deg C)</label>
+            <input
+              id="maxAirTemperature"
+              type="number"
+              class="sfms-input-field"
+              name="maxAirTemperature"
+              [(ngModel)]="settingsForm.maxAirTemperature"
+              [disabled]="loading() || saving()"
+              min="0"
+              max="80"
+              step="0.1"
+            >
+            <span class="field-hint">Turns on greenhouse ventilation above this value.</span>
+          </div>
+
+          <div class="sfms-form-group">
+            <label class="sfms-field-label">Soil pH Safety Range</label>
+            <div class="range-inputs">
+              <input
+                type="number"
+                class="sfms-input-field numeric-split"
+                name="soilPhMin"
+                [(ngModel)]="settingsForm.soilPhMin"
+                [disabled]="loading() || saving()"
+                min="0"
+                max="14"
+                step="0.1"
+              >
+              <span class="range-separator">to</span>
+              <input
+                type="number"
+                class="sfms-input-field numeric-split"
+                name="soilPhMax"
+                [(ngModel)]="settingsForm.soilPhMax"
+                [disabled]="loading() || saving()"
+                min="0"
+                max="14"
+                step="0.1"
+              >
+            </div>
+            <span class="field-hint">Readings outside this range will be flagged for soil care review.</span>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2>Live Monitoring Connection</h2>
+          <p class="card-subtitle">Manage how the command center connects and how often it refreshes readings.</p>
+
+          <div class="sfms-form-group">
+            <label class="sfms-field-label" for="dataSource">Live Data Source</label>
+            <input
+              id="dataSource"
+              type="text"
+              class="sfms-input-field sfms-input-field--readonly"
+              [value]="settingsForm.liveDataSourceUrl"
+              disabled
+            >
+            <span class="field-hint">
+              Data source is managed centrally.
+              <a class="inline-link" [href]="settingsForm.liveDataSourceUrl" target="_blank" rel="noreferrer">Open Agromonitoring keys</a>
+            </span>
+          </div>
+
+          <div class="sfms-form-group">
+            <label class="sfms-field-label" for="syncRateMinutes">Telemetry Synchronization Rate</label>
+            <select
+              id="syncRateMinutes"
+              class="sfms-input-field select-wrapper"
+              name="syncRateMinutes"
+              [(ngModel)]="settingsForm.syncRateMinutes"
+              [disabled]="loading() || saving()"
+            >
+              <option *ngFor="let option of syncOptions" [ngValue]="option.value">{{ option.label }}</option>
+            </select>
+          </div>
+
+          <div class="sfms-form-group">
+            <label class="sfms-field-label">System Mode Configuration</label>
+            <div class="toggle-control-row">
+              <span class="toggle-description">Enable Autonomous Pump Overrides</span>
+              <label class="switch-toggle">
+                <input
+                  type="checkbox"
+                  name="autonomousPumpOverrides"
+                  [(ngModel)]="settingsForm.autonomousPumpOverrides"
+                  [disabled]="loading() || saving()"
+                >
+                <span class="slider-round"></span>
+              </label>
+            </div>
+            <span class="field-hint">Turn this off when you want irrigation decisions handled manually.</span>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn-save-settings" [disabled]="loading() || saving() || capturingLocation()" (click)="onSaveSettings()">
+              {{ getSaveLabel() }}
+            </button>
+            <p class="settings-updated-at">Last saved: {{ getUpdatedAtLabel() }}</p>
+          </div>
+        </section>
+      </div>
+
+      <p *ngIf="feedbackMessage()" [class]="getFeedbackClass()">{{ feedbackMessage() }}</p>
+    </div>
+  </div>
+</div>

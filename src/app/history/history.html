@@ -1,0 +1,110 @@
+<div class="main-content">
+  <app-command-header
+    [searchValue]="searchQuery()"
+    searchPlaceholder="Search activity history..."
+    (searchValueChange)="setSearchQuery($event)"
+  />
+
+  <div class="page-body">
+    <div class="history-view">
+      <header class="history-header">
+        <div>
+          <span class="eyebrow">Activity Report</span>
+          <h1>Field History</h1>
+          <p>{{ systemStatus().summary }}</p>
+        </div>
+        <button class="outline-btn" type="button" (click)="goBack()">Back to Analytics</button>
+      </header>
+
+      <section class="history-toolbar card">
+        <div class="status-row">
+          <span class="status-chip">Live Feed: {{ systemStatus().networkLabel }}</span>
+          <span class="status-chip">Operations: {{ systemStatus().operationsLabel }}</span>
+          <span class="status-chip">Window: {{ getWindowLabel() }}</span>
+        </div>
+
+        <div class="filter-row">
+          <label class="filter-field">
+            <span>Metric</span>
+            <select [value]="selectedSensor()" (change)="setSelectedSensor(($any($event.target).value ?? 'All Metrics'))">
+              <option *ngFor="let sensor of sensorOptions" [value]="sensor">{{ sensor }}</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>Start date</span>
+            <input #startInput type="date" [value]="filterStart()" />
+          </label>
+
+          <label class="filter-field">
+            <span>End date</span>
+            <input #endInput type="date" [value]="filterEnd()" />
+          </label>
+
+          <div class="filter-actions">
+            <button class="primary-btn small" type="button" [disabled]="loading()" (click)="applyDateFilter(startInput.value, endInput.value)">
+              {{ loading() ? 'Refreshing...' : 'Apply' }}
+            </button>
+            <button class="outline-btn small" type="button" (click)="resetDateFilter()">Current Week</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="summary-grid">
+        <article class="summary-card">
+          <small>Total Rows</small>
+          <strong>{{ entries().length }}</strong>
+        </article>
+        <article class="summary-card">
+          <small>Moisture Rows</small>
+          <strong>{{ getSensorCount('Soil Moisture') }}</strong>
+        </article>
+        <article class="summary-card">
+          <small>Temperature Rows</small>
+          <strong>{{ getSensorCount('Air Temperature') }}</strong>
+        </article>
+        <article class="summary-card">
+          <small>pH Rows</small>
+          <strong>{{ getSensorCount('Soil pH') }}</strong>
+        </article>
+      </section>
+
+      <section class="card history-table">
+        <div class="table-head">
+          <div>
+            <h2>Saved Field Readings</h2>
+            <p>Every row shown here comes from the date window selected above.</p>
+          </div>
+          <span class="eyebrow">{{ getVisibleEntries().length }} shown</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Metric Type</th>
+                <th>Reading</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let entry of getVisibleEntries()">
+                <td>{{ formatTimestamp(entry.timestamp) }}</td>
+                <td>{{ entry.sensor }}</td>
+                <td>{{ getEntryReading(entry) }}</td>
+                <td><span class="chip" [ngClass]="getEntryStatusClass(entry)">{{ getEntryStatusLabel(entry) }}</span></td>
+              </tr>
+              <tr *ngIf="entries().length === 0">
+                <td colspan="4" class="empty-row">No saved field readings were found for this date window.</td>
+              </tr>
+              <tr *ngIf="entries().length > 0 && getVisibleEntries().length === 0">
+                <td colspan="4" class="empty-row">No history rows match the current search.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

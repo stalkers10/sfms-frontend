@@ -1,0 +1,77 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-icon icon-inline"><span class="material-symbols-outlined">agriculture</span></div>
+      <h1>SFMS Command</h1>
+      <p>Precision IoT Grid</p>
+    </div>
+
+    <div class="tabs">
+      <button [class.active]="isLogin" (click)="isLogin || toggle()">Login</button>
+      <button [class.active]="!isLogin" (click)="!isLogin || toggle()">Sign Up</button>
+    </div>
+
+    <div class="msg error" *ngIf="errorMsg">{{ errorMsg }}</div>
+    <div class="msg success" *ngIf="successMsg">{{ successMsg }}</div>
+
+    <form *ngIf="isLogin" (ngSubmit)="onLogin(loginForm)" #loginForm="ngForm" novalidate>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" [(ngModel)]="loginData.username" name="username" placeholder="Enter your username" required #loginUsername="ngModel" />
+        <div class="field-error" *ngIf="loginUsername.invalid && (loginUsername.touched || loginForm.submitted)">
+          Username is required.
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" [(ngModel)]="loginData.password" name="password" placeholder="Enter your password" required #loginPassword="ngModel" />
+        <div class="field-error" *ngIf="loginPassword.invalid && (loginPassword.touched || loginForm.submitted)">
+          Password is required.
+        </div>
+      </div>
+      <button class="submit-btn" type="submit" [disabled]="loading">
+        {{ loading ? 'Authenticating...' : 'Login' }}
+      </button>
+    </form>
+
+    <form *ngIf="!isLogin" (ngSubmit)="onSignup(signupForm)" #signupForm="ngForm" novalidate>
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" [(ngModel)]="signupData.fullName" name="fullName" placeholder="e.g. Jean-Pierre Mvondo" required #signupFullName="ngModel" />
+        <div class="field-error" *ngIf="signupFullName.invalid && (signupFullName.touched || signupForm.submitted)">
+          Full name is required.
+        </div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="signupData.email" name="email" placeholder="email@example.com" required email #signupEmail="ngModel" />
+        <div class="field-error" *ngIf="signupEmail.errors?.['required'] && (signupEmail.touched || signupForm.submitted)">
+          Email is required.
+        </div>
+        <div class="field-error" *ngIf="signupEmail.errors?.['email'] && (signupEmail.touched || signupForm.submitted)">
+          Enter a valid email address.
+        </div>
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" [(ngModel)]="signupData.username" name="username" placeholder="Choose a username" required #signupUsername="ngModel" />
+        <div class="field-error" *ngIf="signupUsername.invalid && (signupUsername.touched || signupForm.submitted)">
+          Username is required.
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" [(ngModel)]="signupData.password" name="password" placeholder="Create a password" required minlength="4" #signupPassword="ngModel" />
+        <div class="field-error" *ngIf="signupPassword.errors?.['required'] && (signupPassword.touched || signupForm.submitted)">
+          Password is required.
+        </div>
+        <div class="field-error" *ngIf="signupPassword.errors?.['minlength'] && (signupPassword.touched || signupForm.submitted)">
+          Password must be at least 4 characters.
+        </div>
+      </div>
+      <button class="submit-btn" type="submit" [disabled]="loading">
+        {{ loading ? 'Creating account...' : 'Create Account' }}
+      </button>
+    </form>
+  </div>
+</div>

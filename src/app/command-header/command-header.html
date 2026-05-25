@@ -1,0 +1,29 @@
+<div class="topbar">
+  <div class="shared-topbar">
+    <h3>{{ title }}</h3>
+    <div class="search-bar">
+      <span class="material-symbols-outlined" (click)="submitSearch()">search</span>
+      <input
+        type="text"
+        [placeholder]="searchPlaceholder"
+        [value]="draftSearch()"
+        (input)="onSearchInput($event)"
+        (keyup.enter)="submitSearch()"
+      />
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <button type="button" [class]="getActionClass()" [disabled]="busy()" (click)="toggleOperations()">
+      <span class="material-symbols-outlined">{{ getActionIcon() }}</span>
+      {{ getActionLabel() }}
+    </button>
+  </div>
+</div>
+
+<div class="topbar-feedback" *ngIf="feedbackMessage()">
+  <div [class]="getFeedbackClass()">
+    <span class="material-symbols-outlined">{{ feedbackTone() === 'warning' ? 'campaign' : 'check_circle' }}</span>
+    <span>{{ feedbackMessage() }}</span>
+  </div>
+</div>

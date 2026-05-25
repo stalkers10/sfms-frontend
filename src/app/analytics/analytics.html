@@ -1,0 +1,215 @@
+<div class="main-content">
+  <app-command-header
+    [searchValue]="searchQuery()"
+    searchPlaceholder="Search reports and readings..."
+    (searchValueChange)="setSearchQuery($event)"
+  />
+
+  <div class="page-body">
+    <section class="analytics-header">
+      <div>
+        <h2>Weekly Analytics Overview</h2>
+        <p>{{ getReportWindowLabel() }}</p>
+      </div>
+      <div class="header-actions">
+        <button class="outline-btn" type="button" [disabled]="exportBusy()" (click)="exportWeeklyPdf()">
+          <span class="material-symbols-outlined">picture_as_pdf</span>
+          {{ exportBusy() ? 'Preparing PDF...' : 'Export PDF' }}
+        </button>
+        <button class="primary-btn" type="button" (click)="toggleDateFilter()">
+          <span class="material-symbols-outlined">date_range</span>
+          Date Filter
+        </button>
+      </div>
+    </section>
+
+    <section class="filter-card card" *ngIf="showDateFilter()">
+      <div class="filter-card__head">
+        <div>
+          <h3>Current report window</h3>
+          <p>Choose which dates to include from the saved farm readings.</p>
+        </div>
+        <span class="status-pill">{{ getSelectedWindowLabel() }}</span>
+      </div>
+
+      <div class="filter-grid">
+        <label class="filter-field">
+          <span>Start date</span>
+          <input type="date" [value]="draftStart()" (input)="draftStart.set(($any($event.target).value ?? ''))" />
+        </label>
+
+        <label class="filter-field">
+          <span>End date</span>
+          <input type="date" [value]="draftEnd()" (input)="draftEnd.set(($any($event.target).value ?? ''))" />
+        </label>
+      </div>
+
+      <div class="filter-actions">
+        <button class="primary-btn small" type="button" [disabled]="loading()" (click)="applyDateFilter()">
+          <span class="material-symbols-outlined">filter_alt</span>
+          {{ loading() ? 'Refreshing...' : 'Apply Filter' }}
+        </button>
+        <button class="outline-btn small" type="button" (click)="resetDateFilter()">
+          <span class="material-symbols-outlined">restart_alt</span>
+          Reset to Current Week
+        </button>
+      </div>
+    </section>
+
+    <section class="page-feedback" *ngIf="feedbackMessage()">
+      <span class="feedback-chip" [ngClass]="feedbackTone()">{{ feedbackMessage() }}</span>
+    </section>
+
+    <section class="kpi-grid">
+      <article class="card kpi-card kpi-card--temperature">
+        <div class="kpi-head">
+          <span class="eyebrow">Avg Weekly Temp</span>
+          <span class="material-symbols-outlined">thermostat</span>
+        </div>
+        <div class="kpi-value">{{ formatValue(getAvgTemp(), 1) }}<span>deg C</span></div>
+        <p class="kpi-note">{{ getTemperatureDeltaLabel() }}</p>
+        <div class="kpi-bar"><div class="kpi-bar-fill" [style.width.%]="getTemperatureProgress()"></div></div>
+      </article>
+
+      <article class="card kpi-card kpi-card--moisture">
+        <div class="kpi-head">
+          <span class="eyebrow">Avg Weekly Moisture</span>
+          <span class="material-symbols-outlined">water_drop</span>
+        </div>
+        <div class="kpi-value">{{ formatValue(getAvgMoisture(), 1) }}<span>%</span></div>
+        <div class="kpi-inline">
+          <span class="chip" [ngClass]="getMoistureChipClass()">{{ getMoistureLabel() }}</span>
+          <span class="samples">{{ getMetricSamples('Soil Moisture') }} samples</span>
+        </div>
+        <p class="kpi-note">{{ getMoistureDeltaLabel() }}</p>
+        <div class="kpi-bar"><div class="kpi-bar-fill" [style.width.%]="getMoistureProgress()"></div></div>
+      </article>
+
+      <article class="card kpi-card kpi-card--health">
+        <div class="kpi-head">
+          <span class="eyebrow">Crop Health Score</span>
+          <span class="status-dot" [ngClass]="getCropHealthChipClass()"></span>
+        </div>
+        <div class="kpi-value">{{ formatValue(getCropHealth(), 0) }}<span>%</span></div>
+        <div class="kpi-inline">
+          <span class="chip" [ngClass]="getCropHealthChipClass()">{{ getCropHealthLabel() }}</span>
+          <span class="samples">{{ alertCount() }} live alerts</span>
+        </div>
+        <div class="health-dots">
+          <span *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]" [class.filled]="i <= getFilledHealthDots()"></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="card trend-card">
+      <div class="trend-head">
+        <div>
+          <h3>Soil Metric Trends</h3>
+          <p>Moisture, temperature, and pH movement across the selected dates.</p>
+        </div>
+        <div class="trend-legend">
+          <span><i class="legend-dot legend-dot--temperature"></i> Air Temperature</span>
+          <span><i class="legend-dot legend-dot--moisture"></i> Soil Moisture</span>
+          <span><i class="legend-dot legend-dot--ph"></i> Soil pH</span>
+        </div>
+      </div>
+
+      <div class="trend-scroll">
+        <div class="trend-scroll__inner">
+          <div class="trend-chart">
+            <div class="grid-line" *ngFor="let line of [1,2,3,4]"></div>
+
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" *ngIf="getMoistureTrendPath() || getPhTrendPath() || getTemperatureTrendPath()">
+              <path class="trend-path trend-path--temperature" [attr.d]="getTemperatureTrendPath()"></path>
+              <path class="trend-path trend-path--moisture" [attr.d]="getMoistureTrendPath()"></path>
+              <path class="trend-path trend-path--ph" [attr.d]="getPhTrendPath()"></path>
+            </svg>
+
+            <div class="chart-empty" *ngIf="!getMoistureTrendPath() && !getPhTrendPath() && !getTemperatureTrendPath()">
+              Waiting for enough telemetry history to draw the weekly trend lines.
+            </div>
+          </div>
+
+          <div class="trend-labels">
+            <span *ngFor="let label of getTrendLabels()">{{ label }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-grid">
+      <article class="card table-card">
+        <div class="table-head">
+          <h3>Recent Telemetry Entries</h3>
+          <button class="outline-btn small" type="button" (click)="viewAllHistory()">
+            <span class="material-symbols-outlined">history</span>
+            View All History
+          </button>
+        </div>
+        <div class="table-wrap table-wrap--recent">
+          <table class="analytics-table analytics-table--recent">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Metric Type</th>
+                <th>Reading</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let entry of getVisibleRecentEntries()">
+                <td>{{ getEntryTimestamp(entry) }}</td>
+                <td>{{ entry.sensor }}</td>
+                <td>{{ getEntryReading(entry) }}</td>
+                <td><span class="chip" [ngClass]="getEntryStatusClass(entry)">{{ getEntryStatusLabel(entry) }}</span></td>
+              </tr>
+              <tr *ngIf="recentEntries().length === 0">
+                <td colspan="4" class="empty-row">No field history is available yet from the live monitor.</td>
+              </tr>
+              <tr *ngIf="recentEntries().length > 0 && getVisibleRecentEntries().length === 0">
+                <td colspan="4" class="empty-row">No recent entries match the current search.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card table-card">
+        <div class="table-head">
+          <h3>Weekly Sensor Breakdown</h3>
+          <span class="eyebrow">Aggregated report</span>
+        </div>
+        <div class="table-wrap table-wrap--breakdown">
+          <table class="analytics-table analytics-table--breakdown">
+            <thead>
+              <tr>
+                <th>Sensor</th>
+                <th>Samples</th>
+                <th>Average</th>
+                <th>Min</th>
+                <th>Max</th>
+                <th>Health</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of getVisibleReport()">
+                <td><strong>{{ row.sensor }}</strong></td>
+                <td>{{ row.samples }}</td>
+                <td>{{ row.average }}</td>
+                <td>{{ row.min }}</td>
+                <td>{{ row.max }}</td>
+                <td><span class="chip" [ngClass]="getRowHealthClass(row)">{{ getRowHealthLabel(row) }}</span></td>
+              </tr>
+              <tr *ngIf="report().length === 0">
+                <td colspan="6" class="empty-row">Run live monitoring to populate the weekly report.</td>
+              </tr>
+              <tr *ngIf="report().length > 0 && getVisibleReport().length === 0">
+                <td colspan="6" class="empty-row">No weekly report rows match the current search.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </div>
+</div>

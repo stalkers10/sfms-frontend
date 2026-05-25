@@ -1,0 +1,134 @@
+.auth-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a1f0a 0%, #1a3a1a 50%, #0d2d1a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', sans-serif;
+}
+
+.auth-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 28px;
+
+  .brand-icon { font-size: 40px; margin-bottom: 8px; }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0d2d1a;
+    margin: 0;
+  }
+
+  p {
+    font-size: 12px;
+    color: #888;
+    margin: 4px 0 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+}
+
+.tabs {
+  display: flex;
+  background: #f4f4f4;
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 24px;
+
+  button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &.active {
+      background: #1a7a3a;
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+}
+
+.msg {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+
+  &.error { background: #fff0f0; color: #c0392b; border-left: 3px solid #c0392b; }
+  &.success { background: #f0fff4; color: #1a7a3a; border-left: 3px solid #1a7a3a; }
+}
+
+.field {
+  margin-bottom: 16px;
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #222;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+    outline: none;
+
+    &:focus { border-color: #1a7a3a; }
+    &::placeholder { color: #bbb; }
+  }
+}
+
+form.ng-submitted .field input.ng-invalid,
+.field input.ng-invalid.ng-touched {
+  border-color: #c0392b;
+  background: #fff7f7;
+}
+
+.field-error {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #c0392b;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 13px;
+  background: #1a7a3a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) { background: #155e2d; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}

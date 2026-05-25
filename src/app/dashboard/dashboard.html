@@ -1,0 +1,328 @@
+<div class="main-content">
+  <app-command-header
+    [searchValue]="searchQuery()"
+    searchPlaceholder="Search field grid and press Enter..."
+    (searchValueChange)="setSearchQuery($event)"
+    (searchSubmit)="runSearch()"
+  />
+
+  <div class="page-body">
+    <section class="overview-header">
+      <div>
+        <h2>Operational Overview</h2>
+        <p>{{ systemStatus().summary }}</p>
+      </div>
+      <div class="overview-status">
+        <div class="status-badge">
+          <span class="dot" [ngClass]="getNetworkDotClass()"></span>
+          Live Feed: {{ systemStatus().networkLabel }}
+        </div>
+        <div class="status-badge">Last Sync: {{ getLastSyncDisplay() }}</div>
+        <div class="status-badge">Operations: {{ systemStatus().operationsLabel }}</div>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <div class="dashboard-main">
+        <div class="sensor-grid">
+          <article
+            id="soil-moisture-card"
+            class="card metric-card metric-card--wide"
+            [class.section-highlight]="highlightedSection() === 'soil-moisture-card'"
+          >
+            <div class="metric-head">
+              <span class="eyebrow">Soil Moisture</span>
+              <span class="chip" [ngClass]="getMoistureStatus()">{{ getMoistureStatusLabel() }}</span>
+            </div>
+            <div class="metric-value">
+              {{ getSensorDisplay('Soil Moisture', 1) }}<span class="unit">%</span>
+            </div>
+            <div class="mini-bars">
+              <div
+                class="bar"
+                *ngFor="let bar of getMoistureBars()"
+                [style.height.px]="bar.height"
+                [style.background]="bar.color"
+                [attr.title]="bar.label"
+              ></div>
+            </div>
+          </article>
+
+          <article
+            id="temperature-card"
+            class="card metric-card metric-card--wide"
+            [class.section-highlight]="highlightedSection() === 'temperature-card'"
+          >
+            <div class="metric-head">
+              <span class="eyebrow">Ambient Temperature</span>
+              <span class="chip" [ngClass]="getTempStatus()">{{ getTempStatusLabel() }}</span>
+            </div>
+            <div class="metric-value">
+              {{ getSensorDisplay('Air Temperature', 1) }}<span class="unit">deg C</span>
+            </div>
+            <p class="metric-foot">{{ getTemperatureRangeSummary() }}</p>
+          </article>
+
+          <article
+            id="ph-card"
+            class="card metric-card metric-card--compact"
+            [class.section-highlight]="highlightedSection() === 'ph-card'"
+          >
+            <span class="eyebrow">Soil pH</span>
+            <div class="metric-value metric-value--compact">{{ getSensorDisplay('Soil pH', 2) }}</div>
+            <div class="ph-scale">
+              <div class="ph-line">
+                <div class="ph-indicator" [style.left]="getPhIndicatorLeft()"></div>
+              </div>
+              <div class="ph-labels"><span>Acidic</span><span>Alkaline</span></div>
+            </div>
+          </article>
+
+          <article
+            id="water-pumps-card"
+            class="card actuator-card"
+            [class.section-highlight]="highlightedSection() === 'water-pumps-card'"
+          >
+            <div class="actuator-icon"><span class="material-symbols-outlined">waves</span></div>
+            <div class="actuator-copy">
+              <span class="eyebrow">Water Pumps</span>
+              <strong>{{ getActuatorStateLabel('waterPumps') }}</strong>
+            </div>
+            <div class="actuator-footer">
+              <span class="chip" [ngClass]="actuators().waterPumps.active ? 'optimal' : 'info'">
+                {{ actuators().waterPumps.active ? 'ACTIVE' : 'STANDBY' }}
+              </span>
+              <div class="toggle-switch" [class.on]="actuators().waterPumps.active">
+                <div class="knob"></div>
+              </div>
+            </div>
+          </article>
+
+          <article
+            id="fans-card"
+            class="card actuator-card"
+            [class.section-highlight]="highlightedSection() === 'fans-card'"
+          >
+            <div class="actuator-icon actuator-icon--muted"><span class="material-symbols-outlined">air</span></div>
+            <div class="actuator-copy">
+              <span class="eyebrow">Greenhouse Fans</span>
+              <strong>{{ getActuatorStateLabel('greenhouseFans') }}</strong>
+            </div>
+            <div class="actuator-footer">
+              <span class="chip" [ngClass]="actuators().greenhouseFans.active ? 'optimal' : 'info'">
+                {{ actuators().greenhouseFans.active ? 'ACTIVE' : 'OFF' }}
+              </span>
+              <div class="toggle-switch" [class.on]="actuators().greenhouseFans.active">
+                <div class="knob"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <article
+          id="hero-gallery-card"
+          class="hero-card"
+          [class.hero-card--image]="!!getActiveFarmImage()"
+          [class.section-highlight]="highlightedSection() === 'hero-gallery-card'"
+          [style.background-image]="getHeroBackground()"
+        >
+          <div class="hero-backdrop"></div>
+          <div class="hero-overlay">
+            <span class="hero-kicker">{{ getHeroKicker() }}</span>
+            <h3>{{ getHeroTitle() }}</h3>
+            <p>{{ getHeroDescription() }}</p>
+            <small class="hero-caption">{{ getHeroCaption() }}</small>
+          </div>
+          <button
+            *ngIf="farmGallery().length > 1"
+            class="hero-action"
+            type="button"
+            [attr.aria-label]="getHeroActionLabel()"
+            [title]="getHeroActionLabel()"
+            (click)="showNextFarmImage()"
+          >
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
+        </article>
+
+      </div>
+
+      <aside class="dashboard-side">
+        <section
+          id="alerts-panel"
+          class="card alerts-panel"
+          [class.section-highlight]="highlightedSection() === 'alerts-panel'"
+        >
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="material-symbols-outlined">notifications_active</span>
+              <strong>Integrated Alerts</strong>
+            </div>
+            <span class="eyebrow">{{ getVisibleAlerts().length }} shown</span>
+          </div>
+
+          <div class="alert-stack">
+            <article class="alert-item" *ngFor="let alert of getVisibleAlerts()" [ngClass]="alert.level.toLowerCase()">
+              <div class="alert-meta">
+                <span class="alert-level">{{ alert.level }}</span>
+                <span class="alert-time">{{ getAlertTimestamp(alert) }}</span>
+              </div>
+              <p>{{ alert.message }}</p>
+            </article>
+
+            <article class="alert-item info" *ngIf="alerts().length === 0">
+              <div class="alert-meta">
+                <span class="alert-level">SYSTEM</span>
+              </div>
+              <p>All systems are currently operating within the configured farm safety thresholds.</p>
+            </article>
+
+            <article class="alert-item info" *ngIf="alerts().length > 0 && getVisibleAlerts().length === 0">
+              <div class="alert-meta">
+                <span class="alert-level">SEARCH</span>
+              </div>
+              <p>No live alerts matched the current command center search.</p>
+            </article>
+          </div>
+
+          <button class="outline-btn alerts-action" type="button" (click)="viewAllAlerts()">View All Alerts</button>
+        </section>
+
+        <section
+          id="automation-panel"
+          class="card automation-panel"
+          [class.section-highlight]="highlightedSection() === 'automation-panel'"
+        >
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="material-symbols-outlined">precision_manufacturing</span>
+              <strong>Automation Status</strong>
+            </div>
+            <span class="chip" [ngClass]="systemStatus().emergencyStopActive ? 'critical' : alerts().length ? 'warning' : 'optimal'">
+              {{ systemStatus().emergencyStopActive ? 'Halted' : alerts().length ? 'Threshold Active' : 'Stable' }}
+            </span>
+          </div>
+
+          <p class="automation-summary">{{ getAutomationSummary() }}</p>
+
+          <div class="automation-grid">
+            <div class="automation-stat">
+              <small>Water Pumps</small>
+              <strong>{{ actuators().waterPumps.active ? 'Flowing' : 'Idle' }}</strong>
+            </div>
+            <div class="automation-stat">
+              <small>Greenhouse Fans</small>
+              <strong>{{ actuators().greenhouseFans.active ? 'Cooling' : 'Idle' }}</strong>
+            </div>
+            <div class="automation-stat">
+              <small>Drone Diagnostics</small>
+              <strong>{{ getDroneBatterySummary() }}</strong>
+            </div>
+            <div class="automation-stat">
+              <small>Alerts Triggered</small>
+              <strong>{{ alerts().length }}</strong>
+            </div>
+          </div>
+
+          <section
+            id="weather-panel"
+            class="weather-panel"
+            [class.weather-panel--unavailable]="!weather().available"
+            [class.section-highlight]="highlightedSection() === 'weather-panel'"
+          >
+            <div class="weather-panel__head">
+              <div class="weather-panel__title">
+                <span class="material-symbols-outlined">{{ weather().available ? 'partly_cloudy_day' : 'cloud_off' }}</span>
+                <div>
+                  <strong>{{ weather().available ? 'Farm Weather' : 'Weather unavailable' }}</strong>
+                  <small>{{ weather().locationLabel }}</small>
+                </div>
+              </div>
+              <span class="eyebrow">{{ weather().source }}</span>
+            </div>
+
+            <ng-container *ngIf="weather().available && weather().current; else weatherFallback">
+              <div class="weather-panel__current">
+                <div class="weather-panel__temperature">
+                  <img
+                    *ngIf="weather().current?.iconUrl"
+                    class="weather-panel__icon"
+                    [src]="weather().current?.iconUrl || ''"
+                    alt=""
+                  >
+                  <div>
+                    <strong>{{ getWeatherTemperatureDisplay() }}<span> deg C</span></strong>
+                    <p>{{ weather().current?.description }}</p>
+                  </div>
+                </div>
+
+                <div class="weather-panel__metrics">
+                  <div class="weather-panel__metric">
+                    <small>Feels like</small>
+                    <strong>{{ getWeatherFeelsLikeDisplay() }} deg C</strong>
+                  </div>
+                  <div class="weather-panel__metric">
+                    <small>Humidity</small>
+                    <strong>{{ getWeatherHumidityDisplay() }}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="weather-panel__forecast" *ngIf="getWeatherForecast().length > 0">
+                <article class="forecast-chip" *ngFor="let forecast of getWeatherForecast()">
+                  <small>{{ getWeatherForecastTime(forecast) }}</small>
+                  <img *ngIf="forecast.iconUrl" [src]="forecast.iconUrl || ''" alt="">
+                  <strong>{{ getWeatherForecastTemperature(forecast) }}</strong>
+                  <span>{{ forecast.description }}</span>
+                  <em>{{ getWeatherRainChance(forecast) }}</em>
+                </article>
+              </div>
+
+              <p class="weather-panel__foot">
+                Updated {{ getWeatherUpdatedDisplay() }} from {{ weather().source }} for the saved farm center.
+              </p>
+            </ng-container>
+
+            <ng-template #weatherFallback>
+              <p class="weather-panel__message">{{ weather().message }}</p>
+            </ng-template>
+          </section>
+        </section>
+      </aside>
+    </div>
+
+    <div class="summary-grid summary-grid--bottom">
+      <article class="summary-card">
+        <span class="material-symbols-outlined">memory</span>
+        <div>
+          <small>Sensors Online</small>
+          <strong>{{ getSensorsOnlineLabel() }}</strong>
+        </div>
+      </article>
+
+      <article class="summary-card">
+        <span class="material-symbols-outlined">thermostat</span>
+        <div>
+          <small>Current Air Temp</small>
+          <strong>{{ getSensorDisplay('Air Temperature', 1) }} deg C</strong>
+        </div>
+      </article>
+
+      <article class="summary-card">
+        <span class="material-symbols-outlined">water_drop</span>
+        <div>
+          <small>Current Moisture</small>
+          <strong>{{ getSensorDisplay('Soil Moisture', 1) }}%</strong>
+        </div>
+      </article>
+
+      <article class="summary-card">
+        <span class="material-symbols-outlined">health_and_safety</span>
+        <div>
+          <small>System Health</small>
+          <strong>{{ getSystemHealthLabel() }}</strong>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>
